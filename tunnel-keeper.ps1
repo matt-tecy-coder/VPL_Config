@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $repo = 'E:\OpenCode\VPL_Config'
 $log = 'E:\OpenCode\VPL_Config\tunnel-keeper.log'
 $lock = 'E:\OpenCode\VPL_Config\tunnel-keeper.lock'
@@ -22,11 +22,7 @@ try {
     $working = $false
     if ($url -match '^https://') {
         try {
-            $response = Invoke-WebRequest -UseBasicParsing "$url/api/marketplace/listings" -TimeoutSec 12
-            if ($response.StatusCode -eq 200 -and ($response.Content | ConvertFrom-Json).Count -gt 0) {
-                $working = $true
-            }
-        } catch {
+            $response = Invoke-WebRequest -UseBasicParsing "$url/api/health" -TimeoutSec 12`r`n            if ($response.StatusCode -eq 200) {`r`n                $working = $true`r`n            }`r`n        } catch {
             Write-Log "Check failed: $($_.Exception.Message)"
         }
     }
@@ -59,12 +55,7 @@ try {
     $serving = $false
     for ($i = 0; $i -lt 15; $i++) {
         try {
-            $response = Invoke-WebRequest -UseBasicParsing "$newUrl/api/marketplace/listings" -TimeoutSec 20
-            if ($response.StatusCode -eq 200 -and ($response.Content | ConvertFrom-Json).Count -gt 0) {
-                $serving = $true
-                break
-            }
-        } catch {
+            $response = Invoke-WebRequest -UseBasicParsing "$newUrl/api/health" -TimeoutSec 20`r`n            if ($response.StatusCode -eq 200) {`r`n                $serving = $true`r`n                break`r`n            }`r`n        } catch {
             Start-Sleep -Seconds 3
         }
     }
@@ -83,3 +74,4 @@ try {
 } finally {
     Remove-Item -LiteralPath $lock -Force -ErrorAction SilentlyContinue
 }
+
