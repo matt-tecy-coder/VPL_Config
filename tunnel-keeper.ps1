@@ -61,7 +61,7 @@ try {
     }
     if (-not $serving) { throw "Tunnel $newUrl is not serving the API" }
 
-    Set-Content -LiteralPath $config -Value $newUrl -NoNewline
+    [System.IO.File]::WriteAllText($config,$newUrl,(New-Object System.Text.UTF8Encoding($false)))
     git -C $repo add api_base_url.txt
     $staged = git -C $repo diff --cached --name-only
     if ($staged) {
@@ -74,4 +74,5 @@ try {
 } finally {
     Remove-Item -LiteralPath $lock -Force -ErrorAction SilentlyContinue
 }
+
 
